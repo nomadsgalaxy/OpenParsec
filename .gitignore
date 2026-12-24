@@ -22,9 +22,6 @@ Thumbs.db
 .env.*
 *.jks
 keystore.properties
-# Keystores generally don't belong in git, EXCEPT for our shared
-# openparsec-release.keystore which intentionally lives in the repo so
-# every CI build signs releases with the same identity (otherwise
-# Android refuses to update between APKs signed with different certs).
 *.keystore
-!openparsec-release.keystore
+*.p12
+lineage.bin

@@ -20,24 +20,10 @@ android {
     buildFeatures {
         buildConfig true
     }
-    signingConfigs {
-        release {
-            // Stable shared keystore committed at the repo root so every
-            // release APK is signed with the SAME certificate. Without this
-            // each CI runner generated a fresh ~/.android/debug.keystore and
-            // released APKs failed update with INSTALL_FAILED_UPDATE_INCOMPATIBLE.
-            // The password is shared on purpose — this is the public sideload
-            // identity, not a production Play Store key.
-            storeFile file('../openparsec-release.keystore')
-            storePassword 'openparsec'
-            keyAlias 'openparsec'
-            keyPassword 'openparsec'
-        }
-    }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            // Unsigned on purpose: release.yml signs it with .github/sign-release.sh.
         }
     }
     sourceSets.main {

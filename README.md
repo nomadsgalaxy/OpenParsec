@@ -64,7 +64,11 @@ cd OpenParsec
 ./gradlew assembleRelease
 ```
 
-The signed APK lands at `app/build/outputs/apk/release/app-release.apk`.
+The APK lands at `app/build/outputs/apk/release/app-release-unsigned.apk`. It is
+unsigned because the signing key only exists in this repo's GitHub Actions
+secrets. If you want a build you can install straight away, run
+`./gradlew assembleDebug` instead. That one is signed with your own debug key, so
+you have to uninstall the release version first.
 
 Requirements:
 
