@@ -929,8 +929,7 @@ public class ParsecActivity extends Activity {
 
     private void sendKey(int parsecKey, boolean pressed) {
         if (parsec != null) {
-            int rc = parsec.clientSendKeyboard(parsecKey, 0, pressed);
-            Log.d("ParsecKey", "sendKey key=" + parsecKey + " pressed=" + pressed + " rc=" + rc);
+            parsec.clientSendKeyboard(parsecKey, 0, pressed);
         }
     }
 
@@ -985,11 +984,9 @@ public class ParsecActivity extends Activity {
         if (imeBar != null) return;
         imeBar = new ImeAccessoryBar(this, new ImeAccessoryBar.Listener() {
             @Override public void onSpecialKey(int parsecKey) {
-                Log.d("ParsecIME", "onSpecialKey parsecKey=" + parsecKey);
                 sendWithAccessoryModifiers(parsecKey, false);
             }
             @Override public void onModifierTap(int parsecKey) {
-                Log.d("ParsecIME", "onModifierTap parsecKey=" + parsecKey);
                 // Single-tap of a modifier fires a momentary press+release
                 // (e.g. ⊞ alone opens Start menu).
                 sendKey(parsecKey, true);

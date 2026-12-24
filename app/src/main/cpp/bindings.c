@@ -29,10 +29,12 @@ static char *g_pendingClipboard = NULL;     // owned malloc'd copy of latest hos
  * is the clipboard). */
 #define CLIPBOARD_MSG_ID 1
 
+#ifndef NDEBUG
 static void logCallback(ParsecLogLevel level, char *msg, void *opaque)
 {
     __android_log_print(ANDROID_LOG_INFO, "PARSEC", "%s", msg);
 }
+#endif
 
 static void *getPointer(JNIEnv *env, jobject instance, const char *name)
 {
@@ -51,7 +53,11 @@ static void setPointer(JNIEnv *env, jobject instance, const char *name, void *pt
 JNIEXPORT void JNICALL
 Java_parsec_bindings_Parsec_setLogCallback(JNIEnv *env, jobject instance)
 {
+    // Debug builds only: the SDK is closed source and builds URLs that carry
+    // the session id, so its messages can't be trusted to be safe to log.
+#ifndef NDEBUG
     ParsecSetLogCallback(logCallback, NULL);
+#endif
 }
 
 JNIEXPORT void JNICALL
