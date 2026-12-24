@@ -47,7 +47,11 @@ jobs:
           mkdir -p dist
           apk="dist/openparsec-android-$GITHUB_REF_NAME.apk"
           .github/sign-release.sh app/build/outputs/apk/release/app-release-unsigned.apk "$apk"
-          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          {
+            echo "apk=$apk"
+            echo "sha256=$(sha256sum "$apk" | cut -d" " -f1)"
+            echo "cert=$NEW_CERT_SHA256"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
@@ -59,6 +63,11 @@ jobs:
             ## OpenParsec for Android ${{ github.ref_name }}
 
             Side-load `openparsec-android-${{ github.ref_name }}.apk` on any
-            Android 8.1+ device. The in-app update checker (polls this repo's
+            Android 9+ device. The in-app update checker (polls this repo's
             `releases/latest` once per 24h) will notify users when a newer
             version is published here.
+
+            To check your download, compare these SHA-256 values:
+
+            - APK file: `${{ steps.sign.outputs.sha256 }}`
+            - Signing certificate: `${{ steps.sign.outputs.cert }}`

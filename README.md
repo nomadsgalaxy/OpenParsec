@@ -31,6 +31,14 @@ For my other projects, check out [my website][website] and [my discord][discord]
 Grab the latest signed APK from [Releases](../../releases/latest) and side-load it.
 You may need to enable *Install unknown apps* for your browser or file manager.
 
+To check a download, compare the APK's SHA-256 with the one in its release notes.
+Releases after v0.2.0 are signed with this certificate, which you can check with
+`apksigner verify --min-sdk-version 28 --print-certs <apk>`:
+
+```
+c699b999820f41aad8b29554faf1ad390d5d11cdd63a8c449755d84be19f0f5f
+```
+
 The app has a built-in update checker that polls this repository's
 `releases/latest` once every 24 hours and offers a one-tap download when a
 newer tag is available. It can be skipped per-version from the prompt.

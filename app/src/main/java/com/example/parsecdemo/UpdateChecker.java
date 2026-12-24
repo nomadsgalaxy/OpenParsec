@@ -42,6 +42,9 @@ public final class UpdateChecker {
     private static final String LATEST_ENDPOINT =
             "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/releases/latest";
 
+    private static final String REPO_URL =
+            "https://github.com/" + REPO_OWNER + "/" + REPO_NAME + "/";
+
     private static final String PREFS_NAME = "openparsec_update";
     private static final String KEY_LAST_CHECK = "lastCheckMs";
     private static final String KEY_DISMISSED_TAG = "dismissedTag";
@@ -126,8 +129,8 @@ public final class UpdateChecker {
                 .setTitle("Update available")
                 .setMessage(body)
                 .setPositiveButton("Download", (d, w) -> {
-                    String url = r.apkUrl != null ? r.apkUrl : r.htmlUrl;
-                    if (url == null) return;
+                    String url = isTrustedDownload(r.apkUrl)
+                            ? r.apkUrl : REPO_URL + "releases/latest";
                     try {
                         activity.startActivity(
                                 new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
@@ -140,6 +143,14 @@ public final class UpdateChecker {
                             .edit().putString(KEY_DISMISSED_TAG, r.tagName).apply();
                 })
                 .show();
+    }
+
+    /** True only for a release download from our own repo. The path allows no
+     *  "..", escapes, query or fragment, so it can't resolve somewhere else. */
+    static boolean isTrustedDownload(String url) {
+        String prefix = REPO_URL + "releases/download/";
+        return url != null && url.startsWith(prefix) && !url.contains("..")
+                && url.substring(prefix.length()).matches("[A-Za-z0-9._/+-]+");
     }
 
     /** Compare two version strings. Tolerates a leading "v". Returns true iff
@@ -193,7 +204,6 @@ public final class UpdateChecker {
                 JSONObject json = new JSONObject(sb.toString());
                 Result r = new Result();
                 r.tagName = json.optString("tag_name", null);
-                r.htmlUrl = json.optString("html_url", null);
                 r.body = json.optString("body", null);
                 // Find an APK asset
                 JSONArray assets = json.optJSONArray("assets");
@@ -216,7 +226,6 @@ public final class UpdateChecker {
 
     private static final class Result {
         String tagName;
-        String htmlUrl;
         String apkUrl;
         String body;
     }
