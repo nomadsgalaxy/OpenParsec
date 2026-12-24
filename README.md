@@ -28,6 +28,10 @@ For my other projects, check out [my website][website] and [my discord][discord]
 
 ## Download
 
+**If you have v0.2.0 or older, please update now.** v0.2.1 is a security update. The key that
+signed older versions was public, so someone could make a fake update that Android would accept.
+Only install OpenParsec from this repo.
+
 Grab the latest signed APK from [Releases](../../releases/latest) and side-load it.
 You may need to enable *Install unknown apps* for your browser or file manager.
 
