@@ -130,10 +130,38 @@ public final class Settings {
 
     /** Persistent session token returned by the Parsec login API. When set,
      *  the app skips the login screen and goes straight to HostListActivity.
-     *  Cleared on explicit logout or when the saved token stops working. */
-    public String sessionId() { return sp.getString("sessionId", null); }
-    public void sessionId(String v) { sp.edit().putString("sessionId", v).apply(); }
-    public void clearSession() { sp.edit().remove("sessionId").apply(); }
+     *  Cleared on explicit logout or when the saved token stops working.
+     *  Stored encrypted (see {@link SessionCipher}). Returns null when there is
+     *  no token or it can't be decrypted, so callers fall back to login. */
+    public String sessionId() {
+        // v0.2.0 and older stored the token as plaintext under "sessionId".
+        String plaintext = sp.getString("sessionId", null);
+        if (plaintext != null) sessionId(plaintext);
+        String stored = sp.getString("sessionIdEnc", null);
+        if (stored == null) return null;
+        try {
+            return SessionCipher.decrypt(stored);
+        } catch (Exception e) {
+            clearSession();
+            return null;
+        }
+    }
+
+    /** If the Keystore is broken the token isn't saved at all, and the user
+     *  logs in again on the next launch. */
+    public void sessionId(String v) {
+        try {
+            String stored = SessionCipher.encrypt(v);
+            sp.edit().remove("sessionId").putString("sessionIdEnc", stored).apply();
+        } catch (Exception e) {
+            clearSession();
+        }
+    }
+
+    public void clearSession() {
+        sp.edit().remove("sessionId").remove("sessionIdEnc").apply();
+        SessionCipher.deleteKey();
+    }
 
     /** Optional last-used email so the login form can prefill it. Password is
      *  NEVER persisted — only the session token is. */
