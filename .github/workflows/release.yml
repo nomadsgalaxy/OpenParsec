@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir -p dist
           apk="dist/openparsec-android-$GITHUB_REF_NAME.apk"
-          .github/sign-release.sh app/build/outputs/apk/release/app-release-unsigned.apk "$apk"
+          bash .github/sign-release.sh app/build/outputs/apk/release/app-release-unsigned.apk "$apk"
           {
             echo "apk=$apk"
             echo "sha256=$(sha256sum "$apk" | cut -d" " -f1)"
