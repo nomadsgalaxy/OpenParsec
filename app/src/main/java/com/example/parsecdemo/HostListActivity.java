@@ -1,11 +1,14 @@
 package com.example.parsecdemo;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -15,6 +18,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -514,6 +518,8 @@ public class HostListActivity extends AppCompatActivity {
     private void confirmLogout() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Log out?")
+                .setMessage("This removes your login from this device and asks Parsec to "
+                        + "end the session.")
                 .setPositiveButton("Log out", (d, w) -> doLogout())
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -522,6 +528,17 @@ public class HostListActivity extends AppCompatActivity {
     private void doLogout() {
         // Clear the persisted session so the next launch lands on LoginActivity.
         settings.clearSession();
+        final Context app = getApplicationContext();
+        final String endedSession = sessionId;
+        new Thread(() -> {
+            try {
+                ParsecApi.logout(endedSession);
+            } catch (Exception e) {
+                new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(app,
+                        "Logged out here, but Parsec didn't confirm that the session ended.",
+                        Toast.LENGTH_LONG).show());
+            }
+        }, "OpenParsec-Logout").start();
         Intent i = new Intent(this, LoginActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(i);

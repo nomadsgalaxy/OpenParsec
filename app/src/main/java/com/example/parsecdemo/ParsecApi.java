@@ -181,6 +181,24 @@ public final class ParsecApi {
         }
     }
 
+    /** Ends the session on Parsec's side. Undocumented, but it's the call
+     *  Parsec's own dashboard (dash.parsec.app) makes. */
+    public static void logout(String sessionId) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(BASE + "/auth/sessions").openConnection();
+        try {
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(5000);
+            c.setRequestMethod("DELETE");
+            c.setRequestProperty("Authorization", "Bearer " + sessionId);
+            c.setRequestProperty("User-Agent", USER_AGENT);
+            int code = c.getResponseCode();
+            // 401: the session had already ended.
+            if (code / 100 != 2 && code != 401) throw new RuntimeException("logout HTTP " + code);
+        } finally {
+            c.disconnect();
+        }
+    }
+
     private static String readAll(InputStream is) throws Exception {
         if (is == null) return "";
         StringBuilder sb = new StringBuilder();
