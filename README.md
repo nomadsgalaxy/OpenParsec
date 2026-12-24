@@ -76,6 +76,20 @@ Requirements:
 - NDK `26.3.11579264` (gradle pulls it automatically)
 - Java 17
 
+## Known limitations
+
+**The Parsec SDK includes an old OpenSSL.** Parsec's `libparsec.so` has OpenSSL
+1.1.0c (November 2016) built into it, and that version no longer gets security
+fixes. The SDK is closed source, so I can't patch it here, and Parsec has taken
+its public SDK repository down, so there's no official newer build to switch to.
+
+In practice, this affects the connection to Parsec's signaling server and the
+stream to your host. Most of the published OpenSSL bugs that apply to a client
+are crashes or hangs, caused by a malicious server or host, or by someone on the
+network path. Logging in and loading your host list use Android's own TLS, so
+they aren't affected. Only connect to hosts you trust, and if you need a fully
+patched client, use the official Parsec app.
+
 ## Project layout
 
 ```
